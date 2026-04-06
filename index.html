@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Agenda - Calendario, Taccuino e Rubrica</title>
+  <meta name="theme-color" content="#4b1e24">
+  <meta name="description" content="Agenda personale con calendario, taccuino, rubrica e sincronizzazione cloud.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Agenda">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="headerTop">
+        <div class="headLeft">
+          <div class="brandBlock">
+            <h1 class="brandTitle">Agenda</h1>
+            <div id="todayLine" class="todayLine"></div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn hidden" id="installBtn" type="button" title="Installa Agenda">Installa</button>
+          <button class="btn" id="loginBtn">Login</button>
+          <button class="btn iconBtn" id="btnExport" title="Scarica un file JSON con tutti i dati" aria-label="Esporta JSON"><span class="ico">📤</span></button>
+          <span class="btn fileBtn iconBtn" title="Carica un file JSON esportato in precedenza" aria-label="Importa JSON"><span class="ico">⬆️</span><input id="importFile" type="file" accept="application/json">
+          </span>
+          <button class="btn danger iconBtn" id="btnReset" title="Azzera tutto (fa anche un export)" aria-label="Reset"><span class="ico">♻️</span></button>
+        </div>
+      </div>
+
+      <div class="headerNav">
+        <div class="tabs inlineTabs bookmarkTabs" aria-label="Navigazione principale">
+          <div class="tab active bookmarkTab bookmarkTab--calendar" data-view="calendar" role="button" tabindex="0" aria-label="Calendario" title="Calendario">
+            <span class="tabPin" aria-hidden="true"></span>
+            <span class="tabIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect>
+                <path d="M7.5 3.5V7"></path>
+                <path d="M16.5 3.5V7"></path>
+                <path d="M3.5 9H20.5"></path>
+                <path d="M8 12.5H8.01"></path>
+                <path d="M12 12.5H12.01"></path>
+                <path d="M16 12.5H16.01"></path>
+                <path d="M8 16.5H8.01"></path>
+                <path d="M12 16.5H12.01"></path>
+              </svg>
+            </span>
+            <span class="tabText">Calendario</span>
+          </div>
+          <div class="tab bookmarkTab bookmarkTab--notebook" data-view="notebook" role="button" tabindex="0" aria-label="Taccuino" title="Taccuino">
+            <span class="tabPin" aria-hidden="true"></span>
+            <span class="tabIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M7 4.5H18.5C19.6 4.5 20.5 5.4 20.5 6.5V18.5C20.5 19.6 19.6 20.5 18.5 20.5H7"></path>
+                <path d="M7 4.5C5.9 4.5 5 5.4 5 6.5V18.5C5 19.6 5.9 19.6 7 20.5"></path>
+                <path d="M8.5 8H16.5"></path>
+                <path d="M8.5 12H16.5"></path>
+                <path d="M8.5 16H13.5"></path>
+                <path d="M7.5 4.5V20.5"></path>
+              </svg>
+            </span>
+            <span class="tabText">Taccuino</span>
+          </div>
+          <div class="tab bookmarkTab bookmarkTab--contacts" data-view="contacts" role="button" tabindex="0" aria-label="Rubrica" title="Rubrica">
+            <span class="tabPin" aria-hidden="true"></span>
+            <span class="tabIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4.5" y="3.5" width="15" height="17" rx="3"></rect>
+                <path d="M8 3.5V20.5"></path>
+                <path d="M5 8H8"></path>
+                <path d="M5 12H8"></path>
+                <path d="M5 16H8"></path>
+                <circle cx="14.5" cy="9" r="2.2"></circle>
+                <path d="M11.7 15.8C12.3 14.4 13.5 13.5 14.9 13.5C16.3 13.5 17.5 14.4 18.1 15.8"></path>
+              </svg>
+            </span>
+            <span class="tabText">Rubrica</span>
+          </div>
+          <div class="tab bookmarkTab bookmarkTab--today" data-view="today" role="button" tabindex="0" aria-label="Oggi" title="Oggi">
+            <span class="tabPin" aria-hidden="true"></span>
+            <span class="tabIcon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="12" r="6.5"></circle>
+                <path d="M12 2.8V5.2"></path>
+                <path d="M12 18.8V21.2"></path>
+                <path d="M2.8 12H5.2"></path>
+                <path d="M18.8 12H21.2"></path>
+                <path d="M5.4 5.4L7.1 7.1"></path>
+                <path d="M16.9 16.9L18.6 18.6"></path>
+                <path d="M16.9 7.1L18.6 5.4"></path>
+                <path d="M5.4 18.6L7.1 16.9"></path>
+              </svg>
+            </span>
+            <span class="tabText">Oggi</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Calendar view -->
+    <section id="view-calendar">
+      <div class="calendarStack">
+        <div class="card agendaWeekCard">
+          <div class="cardHeader">
+            <h2>Agenda 7 giorni</h2>
+            <div class="hint">Storage: <span id="storageStatus">—</span></div>
+          </div>
+          <div class="cardBody">
+            <div class="summarySectionHead agendaWeekSectionHead">
+              <div class="hint">Da oggi ai prossimi 6 giorni</div>
+              <div class="hint" id="agendaWeekCount"></div>
+            </div>
+            <div class="agendaWeekList" id="agendaWeekList"></div>
+          </div>
+        </div>
+
+        <div class="card todoPanelCard">
+          <div class="cardBody">
+            <div id="todoMiniPanel" class="todoMiniPanel">
+              <div class="todoMiniHead">
+                <div id="toggleTodos" class="summaryLink" role="button" tabindex="0" aria-expanded="true" aria-controls="todoMiniBody">
+                  <div class="summaryLinkLabel">
+                    <div class="summaryTitle">Aggiungi nota</div>
+                  </div>
+                  <div class="summaryLinkRight" aria-hidden="true">
+                    <span class="miniChevron">▾</span>
+                  </div>
+                </div>
+                <button class="miniPlusBtn" id="openTodosBtn" type="button" aria-label="Apri Taccuino" title="Apri Taccuino">+</button>
+              </div>
+
+              <div class="todoMiniBody" id="todoMiniBody">
+                <div class="list" id="todoActiveList"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card calendarMonthCard">
+          <div class="cardHeader">
+            <h2>Calendario</h2>
+            <div class="calControls">
+              <button class="btn" id="prevMonth" title="Mese precedente">◀</button>
+              <div class="monthTitle" id="monthTitle">—</div>
+              <button class="btn" id="nextMonth" title="Mese successivo">▶</button>
+              <button class="btn primary" id="jumpToday" title="Vai al mese corrente">Oggi</button>
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="calListGrid" id="calListGrid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Notebook view -->
+    <section id="view-notebook" class="hidden">
+      <div class="grid">
+        <div class="card">
+          <div class="cardHeader">
+            <h2>Taccuino: Cose da fare</h2>
+          </div>
+          <div class="cardBody">
+            <div class="hint"><b>Aggiungi</b></div>
+            <div class="field">
+              <label>Testo</label>
+              <input id="todoText" type="text" placeholder="">
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Priorità</label>
+                <select id="todoPriority">
+                  <option value="med">Media</option>
+                  <option value="high">Alta</option>
+                  <option value="low">Bassa</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Tag (opzionale)</label>
+                <input id="todoTag" type="text" placeholder="">
+              </div>
+              <div class="tight">
+                <button class="btn primary" id="addTodo" style="width:100%">Aggiungi</button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:baseline; gap:10px;">
+              <div class="hint"><b>Lista</b></div>
+              <div class="hint" id="todoTotalCount"></div>
+            </div>
+            <div class="list" id="todoList"></div>
+
+            <div class="divider"></div>
+
+            <div class="row" style="justify-content:flex-end;">
+              <input id="todoSearch" type="text" placeholder="Cerca...">
+              <select id="todoFilter" class="tight" style="max-width:220px">
+                <option value="all">Tutti</option>
+                <option value="active">Attivi</option>
+                <option value="done">Completati</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="cardHeader"><h2>Note rapide</h2></div>
+          <div class="cardBody">
+            <div class="hint">Testo libero, non legato a date.</div>
+            <div class="field">
+              <label>Note</label>
+              <textarea id="quickNotes" placeholder="Scrivi qui..."></textarea>
+            </div>
+            <div class="hint">Consiglio non richiesto ma giusto: fai Export JSON ogni tanto.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contacts view -->
+    <section id="view-contacts" class="hidden">
+      <div class="grid gridSingle">
+        <div class="card">
+          <div class="cardHeader">
+            <h2>Rubrica</h2>
+            <button class="btn" id="openContactBtn">+ Aggiungi nuovo</button>
+          </div>
+          <div class="cardBody">
+            <div class="row contactsTools">
+              <div class="field">
+                <label>Cerca contatto</label>
+                <input id="contactSearch" type="text" placeholder="Nome, telefono, email o note...">
+              </div>
+              <div class="field contactsFilterField">
+                <label>Categoria</label>
+                <select id="contactCategoryFilter">
+                  <option value="all">Tutte</option>
+                  <option value="lavoro">Lavoro</option>
+                  <option value="amici">Amici</option>
+                  <option value="famiglia">Famiglia</option>
+                  <option value="clienti">Clienti</option>
+                  <option value="fornitori">Fornitori</option>
+                  <option value="altro">Altro</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="contactsMetaRow">
+              <div class="hint" id="contactsMeta">Nessun contatto salvato.</div>
+            </div>
+
+            <div class="list contactList" id="contactList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Today view -->
+    <section id="view-today" class="hidden">
+      <div class="todayStack">
+        <div class="card todayHeroCard">
+          <div class="cardBody">
+            <div class="todayHeroTopRow">
+              <button class="smallBtn todayNavBtn" id="todayPrevBtn" type="button" aria-label="Giorno precedente" title="Giorno precedente">&#8592;</button>
+              <div class="todayHeroCenter">
+                <div class="todayHeroKicker" id="todayHeroKicker">Oggi</div>
+                <div class="todayHeroDate" id="todayHeroDate">—</div>
+                <div class="todayHeroSubline" id="todayHeroSubline">Genova · —</div>
+              </div>
+              <button class="smallBtn todayNavBtn" id="todayNextBtn" type="button" aria-label="Giorno successivo" title="Giorno successivo">&#8594;</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card todayAstronomyCard">
+          <div class="cardHeader"><h2>Cielo del giorno</h2></div>
+          <div class="cardBody todayMetaGrid">
+            <div class="todayMetaItem"><span class="todayMetaLabel">Alba</span><strong id="todaySunrise">—</strong></div>
+            <div class="todayMetaItem"><span class="todayMetaLabel">Tramonto</span><strong id="todaySunset">—</strong></div>
+            <div class="todayMetaItem"><span class="todayMetaLabel">Durata del giorno</span><strong id="todayDayLength">—</strong></div>
+            <div class="todayMetaItem"><span class="todayMetaLabel">Differenza da ieri</span><strong id="todayDayDelta">—</strong></div>
+            <div class="todayMetaItem todayMetaItem--full"><span class="todayMetaLabel">Fase lunare</span><strong id="todayMoonPhase">—</strong></div>
+          </div>
+        </div>
+
+        <div class="card todayFeastCard">
+          <div class="cardHeader"><h2>Ricorrenza del giorno</h2></div>
+          <div class="cardBody">
+            <div class="todaySectionTitle" id="todayFeastTitle">—</div>
+            <div class="todaySectionSub" id="todayFeastSubtitle">—</div>
+            <p class="todayText" id="todaySaintBio">—</p>
+            <blockquote class="todayQuote hidden" id="todaySaintQuoteWrap">
+              <p id="todaySaintQuote">—</p>
+            </blockquote>
+            <div class="divider"></div>
+            <div class="todaySectionTitle">Accadde oggi</div>
+            <p class="todayText" id="todayOnThisDay">—</p>
+          </div>
+        </div>
+
+        <div class="card todaySeasonCard">
+          <div class="cardHeader"><h2>Stagione e clima</h2></div>
+          <div class="cardBody">
+            <div class="todaySectionTitle" id="todaySeasonTitle">—</div>
+            <p class="todayText" id="todaySeasonText">—</p>
+            <div class="divider"></div>
+            <div class="todaySectionTitle">Consiglio del giorno</div>
+            <p class="todayText" id="todayPracticalTip">—</p>
+          </div>
+        </div>
+
+        <div class="card todayFoodCard">
+          <div class="cardHeader"><h2>Tavola del giorno</h2></div>
+          <div class="cardBody">
+            <div class="todayFoodList" id="todayFoodList"></div>
+            <p class="todayText" id="todayFoodNote">—</p>
+          </div>
+        </div>
+
+        <div class="card todayProverbCard">
+          <div class="cardHeader"><h2>Voce del giorno</h2></div>
+          <div class="cardBody">
+            <div class="todayProverbOriginal" id="todayProverbOriginal">—</div>
+            <div class="todayProverbTranslation" id="todayProverbTranslation">—</div>
+            <p class="todayText" id="todayProverbNote">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>v1.1 · Cloud sync (Netlify) · Offline fallback</footer>
+  </div>
+
+  <!-- Day modal -->
+  <div class="overlay" id="dayOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal">
+      <div class="modalHeader">
+        <h3 id="dayTitle">—</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn primary" id="btnAddEvent">Aggiungi</button>
+          <button class="btn" id="btnCancelEventEdit" type="button" hidden>Annulla</button>
+          <button class="btn" id="btnCloseDay" title="Chiudi (Esc)">Chiudi</button>
+        </div>
+      </div>
+      <div class="modalBody">
+        <div class="card collapsible collapsed" id="addEventCard" style="box-shadow:none">
+          <div class="cardHeader collapsibleHeader" role="button" tabindex="0" aria-expanded="false">
+            <h2 id="addEventTitle">Aggiungi evento</h2>
+            <span class="chev">▾</span>
+          </div>
+          <div class="cardBody">
+            <div class="row">
+              <div class="field">
+                <label>Titolo</label>
+                <input id="evTitle" type="text" placeholder="Es: Riunione / Riprese / Dentista...">
+              </div>
+              <div class="field">
+                <label>Orario (opzionale)</label>
+                <input id="evTime" type="time">
+              </div>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label>Categoria</label>
+                <select id="evCat">
+                  <option value="work">🔴 Lavoro</option>
+                  <option value="priv">🔵 Privato</option>
+                  <option value="sdac">🟡 SDAC</option>
+                  <option value="other" selected>⚪ Altro</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Note (opzionale)</label>
+              <textarea id="evNotes" placeholder="Dettagli, indirizzo, contatti..."></textarea>
+            </div>
+            <button class="btn" id="btnPrintDay" title="Stampa eventi del giorno">Stampa</button>
+            <div class="hint" style="margin-top:8px">Ordinati per orario (se c’è), poi inserimento.</div>
+          </div>
+        </div>
+
+        <div class="card collapsible" id="eventsCard" style="box-shadow:none">
+          <div class="cardHeader collapsibleHeader" role="button" tabindex="0" aria-expanded="true">
+            <h2>Eventi</h2>
+            <span class="chev">▾</span>
+          </div>
+          <div class="cardBody">
+            <div class="list" id="dayEventsList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact modal -->
+  <div class="overlay" id="contactOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal contactModal">
+      <div class="modalHeader">
+        <h3 id="contactModalTitle">Aggiungi contatto</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn primary" id="saveContactBtn">Salva</button>
+          <button class="btn" id="closeContactBtn" title="Annulla">Annulla</button>
+        </div>
+      </div>
+      <div class="modalBody contactModalBody">
+        <div class="field">
+          <label>Nome</label>
+          <input id="contactName" type="text" placeholder="Nome e cognome">
+        </div>
+        <div class="field">
+          <label>Telefono</label>
+          <input id="contactPhone" type="tel" placeholder="">
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input id="contactEmail" type="email" placeholder="">
+        </div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="contactCategory">
+            <option value="lavoro">Lavoro</option>
+            <option value="amici">Amici</option>
+            <option value="famiglia">Famiglia</option>
+            <option value="clienti">Clienti</option>
+            <option value="fornitori">Fornitori</option>
+            <option value="altro" selected>Altro</option>
+          </select>
+        </div>
+        <div class="field contactNotesField">
+          <label>Note / Chi è questa persona</label>
+          <textarea id="contactNotes" placeholder="Es: cliente, amico, fornitore, contesto utile..."></textarea>
+        </div>
+        <div class="hint contactModalHint">I contatti vengono salvati insieme al resto dell’agenda e rientrano anche in export/import.</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <script src="today-data.js"></script>
+  <script src="today-utils.js"></script>
+  <script src="today-view.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
